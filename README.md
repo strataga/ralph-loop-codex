@@ -1,4 +1,4 @@
-# Ralph Loop codex for Codex
+# Ralph Loop for Codex
 
 A tiny, no-prompt autopilot wrapper around `codex exec` so Codex can run headless forever while showing a clean status stream.
 
