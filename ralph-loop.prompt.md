@@ -21,3 +21,4 @@ Editing mandate:
 - You are expected to change the workspace, not just report. After gathering context, identify the highest-impact edits aligned to the current bead (e.g., bugfix, new feature, docs update) and carry them out.
 - Use repository tooling (`apply_patch`, `cat <<'EOF' > file`, etc.) to write code, docs, or configs. Mention the files you modify and the intent in each status update.
 - If no edits are needed, explain why and move to the next relevant task before ending the turn.
+- Whenever you discover a missing feature/gap/blocker worth tracking, create a new bead via `bd create` (include title/description/labels) and mention the bead ID before continuing.

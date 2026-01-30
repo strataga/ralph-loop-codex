@@ -1,4 +1,4 @@
-# Ralph Loop for Codex
+# Ralph Loop Runner for Codex
 
 A tiny, no-prompt autopilot wrapper around `codex exec` so Codex can run headless forever while showing a clean status stream.
 
@@ -16,7 +16,7 @@ sudo apt-get install -y jq   # or brew install jq
 npm i -g @openai/codex        # if codex not installed yet
 
 # run from your project workspace
-~/projects/ralph-loop-codex/ralph-loop.sh /path/to/workspace
+~/projects/ralph-loop-runner/ralph-loop.sh /path/to/workspace
 ```
 
 Common env vars:
@@ -38,8 +38,11 @@ Common env vars:
 | `plan` / `status` | Status updates | Yellow/Green |
 
 ## Bead-driven context
-Before each run the loop queries `bd ready --json`, picks the highest-priority in-progress bead (or the next open bead if none are in progress), and injects the bead’s title/description/labels into the prompt. That means Codex “knows” the current bead and treats it as the work item to edit—no extra instructions required.
+Before each run the runner queries `bd ready --json`, picks the highest-priority in-progress bead (or the next open bead if none are in progress), and injects the bead’s title/description/labels into the prompt. That means Codex “knows” the current bead and treats it as the work item to edit—no extra instructions required.
 The dynamic context also reaffirms the editing mandate, so Codex writes code/docs directly to move the bead forward.
+
+## Auto-raising beads
+If Codex uncovers a new gap, blocker, or missing integration while executing a bead, the prompt now instructs it to call `bd create` with a descriptive title/description/labels before continuing. That keeps your bead list current without any extra prompts.
 
 ## Output format
 ```
@@ -53,48 +56,48 @@ Examples:
 ```
 
 ## Prompt
-By default the loop uses `~/.codex/hooks/ralph-loop.prompt.md`. Edit or supply another prompt file as the second arg.
+By default the runner uses `~/.codex/hooks/ralph-loop.prompt.md`. Edit or supply another prompt file as the second arg.
 
 ## Safety
 - Defaults to `--dangerously-bypass-approvals-and-sandbox`; only use on trusted local machines.
 - Draft-only / no-secrets rules belong in your prompt (the bundled prompt includes them).
 
 ## Installer
-Run once to copy the loop into `~/.codex/hooks` and make hooks executable:
+Run once to copy the runner into `~/.codex/hooks` and make hooks executable:
 ```bash
-cd ~/projects/ralph-loop-codex
+cd ~/projects/ralph-loop-runner
 ./install.sh
 ```
 
-`install.sh` wires the prompt, loop, and helper scripts for local use.
+`install.sh` wires the prompt, runner, and helper scripts for local use.
 
 ## Background run
 ```bash
-nohup ~/projects/ralph-loop-codex/ralph-loop.sh /path/to/workspace > /tmp/ralph.log 2>&1 &
+nohup ~/projects/ralph-loop-runner/ralph-loop.sh /path/to/workspace > /tmp/ralph.log 2>&1 &
 tail -f /tmp/ralph.log
 ```
 
 Or use the helper:
 ```bash
-LOG_FILE=/tmp/ralph.log ~/projects/ralph-loop-codex/start.sh /path/to/workspace
+LOG_FILE=/tmp/ralph.log ~/projects/ralph-loop-runner/start.sh /path/to/workspace
 ```
 
 ## Healthcheck
 Returns 0 if a codex exec is running, 1 otherwise:
 ```bash
-~/projects/ralph-loop-codex/healthcheck.sh           # any codex exec
-~/projects/ralph-loop-codex/healthcheck.sh big-brain # match workspace substring
+~/projects/ralph-loop-runner/healthcheck.sh           # any codex exec
+~/projects/ralph-loop-runner/healthcheck.sh big-brain # match workspace substring
 ```
 
 ## Systemd user unit (optional)
 Save as `~/.config/systemd/user/ralph-loop.service`:
 ```
 [Unit]
-Description=Ralph Loop codex
+Description=Ralph Loop Runner
 After=network.target
 
 [Service]
-ExecStart=%h/projects/ralph-loop-codex/ralph-loop.sh /home/jason/projects/big-brain
+ExecStart=%h/projects/ralph-loop-runner/ralph-loop.sh /home/jason/projects/big-brain
 Restart=always
 RestartSec=5
 Environment=PRETTY_OUTPUT=1

@@ -11,8 +11,8 @@ This walkthrough documents how I wired Codex into an autonomous, no-prompt execu
 
 ## Components
 - **Prompt** (`~/.codex/hooks/ralph-loop.prompt.md`): operating rules for the agent.
-- **Runner** (`~/.codex/hooks/ralph-loop.sh` + shareable copy in `~/projects/ralph-loop-codex/ralph-loop.sh`): shell loop that launches Codex with the right flags and pretty output.
-- **Docs** (`~/.codex/hooks/README.md` + `~/projects/ralph-loop-codex/README.md`): quick usage notes.
+- **Runner** (`~/.codex/hooks/ralph-loop.sh` + shareable copy in `~/projects/ralph-loop-runner/ralph-loop.sh`): shell loop that launches Codex with the right flags and pretty output.
+- **Docs** (`~/.codex/hooks/README.md` + `~/projects/ralph-loop-runner/README.md`): quick usage notes.
 
 ## Why it was needed
 Codex’s `exec` command is interactive by default and expects approval for certain actions. Jason wants 99% automation with no “continue?” prompts. The loop enforces:
@@ -89,18 +89,18 @@ Examples:
 ## Quick start (copy/paste)
 ```bash
 # foreground
-~/projects/ralph-loop-codex/ralph-loop.sh /home/jason/projects/big-brain
+~/projects/ralph-loop-runner/ralph-loop.sh /home/jason/projects/big-brain
 
 # background with logging
-LOG_FILE=/tmp/ralph.log ~/projects/ralph-loop-codex/start.sh /home/jason/projects/big-brain
+LOG_FILE=/tmp/ralph.log ~/projects/ralph-loop-runner/start.sh /home/jason/projects/big-brain
 
 # watch processes
 ps -u $USER -o pid,cmd | grep 'codex exec'
 ```
 
 ## Healthcheck & ops helpers
-- Healthcheck: `~/projects/ralph-loop-codex/healthcheck.sh` (optionally pass a substring like `big-brain`).
-- Systemd (user): see `~/projects/ralph-loop-codex/README.md` for a ready-to-paste unit.
+- Healthcheck: `~/projects/ralph-loop-runner/healthcheck.sh` (optionally pass a substring like `big-brain`).
+- Systemd (user): see `~/projects/ralph-loop-runner/README.md` for a ready-to-paste unit.
 - Log rotation: sample logrotate stanza in the README for `/tmp/ralph.log`.
 
 ## Next improvements
@@ -112,7 +112,10 @@ That’s it—Ralph Loop keeps Codex moving without nagging for confirmations, a
 ### Colors
 ANSI colors are enabled by default (`COLOR_OUTPUT=1`) and map to event kinds so you can spot agent responses (`green`), command executions (`cyan`), and lifecycle markers (`yellow`). Disable with `COLOR_OUTPUT=0` if you prefer monochrome logs.
 ```
-COLOR_OUTPUT=1 ~/projects/ralph-loop-codex/ralph-loop.sh /home/jason/projects/big-brain
+COLOR_OUTPUT=1 ~/projects/ralph-loop-runner/ralph-loop.sh /home/jason/projects/big-brain
 ```
 ## Bead context automation
 Each run now dynamically queries `bd ready --json` to discover the highest-priority bead (prefer `in_progress` entries) and prepends its title/description/labels directly into the prompt. That way the loop always focuses on the bead work you gave it—no need to issue fresh instructions every time.
+
+## Auto-bead generation
+The prompt now also tells Codex to create a new bead via `bd create` whenever it surfaces a new feature gap, blocker, or missing integration. The generated bead is mentioned in the status update so you can follow the new work item immediately.
